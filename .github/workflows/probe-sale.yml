@@ -1,0 +1,133 @@
+name: probe-sale
+
+# 買屋(591 中古屋)端點的正式環境驗證。僅手動觸發、唯讀、不寫入 repo。
+#
+# 依 ARCHITECTURE「排程資料源驗證」:本機能通不代表正式環境能通
+# (租屋曾發生本機 200、GAS 403),接入前必須在與正式抓取相同的環境重驗。
+# 全部請求使用 curl 預設 UA,不帶任何自訂標頭、Cookie 或代理。
+#
+# mode=basic  4 次請求:買屋第 1、2 頁(較寬條件)+ 使用者實際條件 + 租屋對照組
+# mode=full   6 次請求:另加 必為零筆的條件、超出總數的分頁
+#
+# 2026-12-07 本機實測(乾淨請求)已確認、設計時必須遵守的事實:
+# - 必帶 type=2;另須帶 category=1&shType=list,否則「自訂區間」會被靜默忽略
+#   (price=500_1000、price=_1000、houseage=_3 不帶時 total 與無篩選相同;
+#    只有網站預設級距如 2000_3000、5000_ 不帶也有效)。
+# - 條件查無物件時不是回空清單,而是回 30 筆「推薦物件」且 is_recommend=1、
+#   total 為別的數字 —— 必須檢查 is_recommend,否則會把無關物件當新物件推播。
+# - 列表會混入兩種非目標列:delivery 不為空的廣告列(houseid 每次不同)、
+#   以及 type=8 的新建案推薦列(delivery 為 null)。只保留 type=2 且 delivery 為空者。
+# - 不帶 kind 會包含車位(kind=8);一般住宅用 kind=9。kind 不支援多值。
+# - shape:1 公寓、2 電梯大樓、3 透天厝、4 別墅、5 華廈;支援逗號多值(1306+2968=4274)。
+# - section 支援逗號多值;regionid 可省略(全國 29 萬筆);firstRow 每頁 30 筆。
+# - pattern(房數)支援逗號多值(2 房 57 + 3 房 13 = 2,3 → 70)。
+# - toilet(衛浴)單值有效;多值是否有效尚未能驗證(測試條件下 3 衛為零筆)。
+# - bff-house.591.com.tw 沒有 robots.txt(404)。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'basic(3 次請求)或 full(約 17 次)'
+        default: 'basic'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/p
+          B='https://bff-house.591.com.tw/v1/web/sale/list'
+          # 較寬條件(約 100 筆、4 頁):用來驗證分頁與排序
+          Q='type=2&category=1&shType=list&regionid=1&section=9,8&kind=9&price=1500_2500&houseage=5_20&order=posttime_desc'
+          # 使用者實際條件:北投+士林、1500~2500 萬、2~3 房、至少 2 衛、屋齡 5~20 年
+          MINE="$Q&pattern=2,3&toilet=2,3,4,5"
+
+          get() {   # get <名稱> <網址>
+            code=$(curl -s -o "/tmp/p/$1.json" -w '%{http_code}' --max-time 30 "$2" || echo 000)
+            echo "$1 $code" >> /tmp/p/_codes.txt
+            sleep 3
+          }
+
+          get p1   "$B?$Q"
+          get p2   "$B?$Q&firstRow=30"
+          get mine "$B?$MINE"
+          get rent "https://bff-house.591.com.tw/v3/web/rent/list?regionid=1&sectionid=9&timestamp=$(date +%s)000"
+
+          if [ "$MODE" = "full" ]; then
+            get zero   "$B?$Q&price=1_2"
+            get beyond "$B?$MINE&firstRow=30"
+          fi
+
+          python3 - <<'PY'
+          import json, os
+          from collections import Counter
+
+          P = '/tmp/p'
+          codes = dict(line.split() for line in open(f'{P}/_codes.txt'))
+          out = {'mode': os.environ.get('MODE'), 'http': codes, 'q': {}}
+
+          def load(name):
+              try:
+                  return json.load(open(f'{P}/{name}.json', encoding='utf-8'))
+              except Exception:
+                  return None
+
+          def head(name):
+              try:
+                  return open(f'{P}/{name}.json', encoding='utf-8', errors='replace').read(160)
+              except Exception:
+                  return ''
+
+          ids = {}
+          for name in codes:
+              if name in ('robots', 'rent'):
+                  continue
+              d = load(name)
+              if d is None:
+                  out['q'][name] = {'json': False, 'head': head(name)}
+                  continue
+              data = d.get('data') or {}
+              rows = data.get('house_list') or []
+              real = [x for x in rows if str(x.get('type')) == '2' and not x.get('delivery')]
+              pts = [x.get('posttime') for x in real]
+              prices = [x['price'] for x in real if isinstance(x.get('price'), (int, float))]
+              info = {
+                  'status': d.get('status'),
+                  'total': data.get('total'),
+                  'total_type': type(data.get('total')).__name__,
+                  'real': len(real),
+                  'ads': len(rows) - len(real),
+                  'is_recommend': data.get('is_recommend'),
+                  'posttime_desc': all(a >= b for a, b in zip(pts, pts[1:])) if pts else None,
+                  'shapes': dict(Counter(x.get('shape_name') for x in real)),
+                  'sections': dict(Counter(x.get('section_name') for x in real)),
+                  'rooms': dict(Counter((x.get('room') or '')[:2] for x in real)),
+              }
+              if prices:
+                  info['price_range'] = [min(prices), max(prices)]
+              if name == 'age3':
+                  info['ages'] = dict(Counter(x.get('showhouseage') for x in real))
+              ids[name] = [x.get('houseid') for x in real]
+              out['q'][name] = info
+
+          if 'p1' in ids and 'p2' in ids:
+              out['p1_p2_overlap'] = len(set(ids['p1']) & set(ids['p2']))
+
+          r = load('rent')
+          out['rent_control'] = {
+              'http': codes.get('rent'),
+              'items': len(((r or {}).get('data') or {}).get('items') or []) if r else None,
+          }
+          print('PROBE_RESULT ' + json.dumps(out, ensure_ascii=False))
+          PY
+
+          echo "--- 執行環境 ---"
+          curl -s --max-time 15 https://ipinfo.io/org || true
