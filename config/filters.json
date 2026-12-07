@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-10-04T10:55:29.333Z",
+  "updated_at": "2026-12-07T08:32:40.154Z",
   "queries": [
     {
       "sig": "1|9,8,2|2|15000_25000",
@@ -21,6 +21,30 @@
       "section_id": "9,8,2",
       "kind_id": "3",
       "price": "15000_25000"
+    }
+  ],
+  "extra_queries": [
+    {
+      "sig": "sale|1|9,11|1500_2300|2,3|2|_20",
+      "category": "sale",
+      "region_id": 1,
+      "section_id": "9,11",
+      "price": "1500_2300",
+      "pattern": "2,3",
+      "toilet": "2,3,4,5",
+      "toilet_min": 2,
+      "houseage": "_20"
+    },
+    {
+      "sig": "sale|3|50,34,43,44,27,45,46,47,37,38|1500_2300|2,3|2|_20",
+      "category": "sale",
+      "region_id": 3,
+      "section_id": "50,34,43,44,27,45,46,47,37,38",
+      "price": "1500_2300",
+      "pattern": "2,3",
+      "toilet": "2,3,4,5",
+      "toilet_min": 2,
+      "houseage": "_20"
     }
   ]
 }
