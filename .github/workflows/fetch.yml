@@ -10,6 +10,13 @@ name: fetch-591
 #
 # 間歇性 403:591 會對資料中心流量偶發限流(實測約 6 成成功)。對策為重試 +
 # 失敗時保留上一份好資料 —— 物件會在站上停留數日,晚一輪抓到不會漏,只會延遲。
+#
+# 類別(v2.2):config/filters.json 分兩個欄位
+#   queries       → 租屋(與 v2.1 相同,不帶 category):「抓取 591」步驟(bash + jq,逐頁取完)
+#   extra_queries → 其他類別,每筆帶 category。sale 由「抓取 591 買屋」步驟處理
+#                   (scripts/sale_fetch.py,只取最新 2 頁);未知類別兩個步驟都不處理。
+#   舊版抓取端只讀 queries,結構上看不到 extra_queries —— GAS 先更新、這裡還沒更新時,
+#   不會把買屋條件誤當租屋去抓(否則「總價不限」會變成整區租屋、跑滿 20 頁)。
 
 on:
   schedule:
@@ -49,7 +56,8 @@ jobs:
           PREV=data/listings.json
           echo '{"generated_at":"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'","results":{},"ids":{},"stale":{}}' > /tmp/out.json
 
-          jq -c '.queries[]' config/filters.json | while read -r q; do
+          # queries 只放租屋;select 是防禦:萬一混入其他類別,也不當租屋抓
+          jq -c '.queries[] | select((.category // "rent") == "rent")' config/filters.json | while read -r q; do
             sig=$(echo "$q"     | jq -r '.sig')
             region=$(echo "$q"  | jq -r '.region_id')
             # section_id 可為多區(如 "1,9")、"0" 或空字串(= 整個縣市不指定)
@@ -74,7 +82,8 @@ jobs:
                 [ -n "$price" ]    && url="${url}&rentprice=${price}"
                 [ "$first" != "0" ] && url="${url}&firstRow=${first}"
 
-                code=$(curl -s -o /tmp/resp.json -w '%{http_code}' --max-time 30 "$url" || echo 000)
+                # -g:關閉網址萬用字元展開([] {}),避免查詢參數意外展開成多次請求
+                code=$(curl -s -g -o /tmp/resp.json -w '%{http_code}' --max-time 30 "$url" || echo 000)
                 echo "query ${sig} 第 $((page+1)) 頁 第 ${attempt} 次 -> HTTP ${code}"
                 if [ "$code" = "200" ] && jq -e '.data.items' /tmp/resp.json >/dev/null 2>&1; then
                   got=1; break
@@ -143,6 +152,25 @@ jobs:
             echo "⚠️ 接近 1 MB 上限,請調低 DETAIL_KEEP 或減少查詢組數"
           fi
 
+      - name: 抓取 591 買屋
+        # 買屋出任何錯都不得擋下租屋資料的提交(下一個步驟)。
+        # sale_fetch.py 以原子寫入更新快照:失敗或被中止時,上一步的租屋成果保持原樣。
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          if [ ! -f config/filters.json ]; then
+            echo "尚無 config/filters.json,略過"; exit 0
+          fi
+          if [ ! -f scripts/sale_fetch.py ]; then
+            # 部署不完整(只更新了本檔):在執行摘要留下警告,不要靜默略過
+            echo "::warning::缺少 scripts/sale_fetch.py,買屋未抓取(請把 actions/sale_fetch.py 放到 scripts/)"
+            exit 0
+          fi
+          # 前次快照(上一步已覆寫 data/listings.json,改從 HEAD 取),供失敗時沿用
+          git show HEAD:data/listings.json > /tmp/prev.json 2>/dev/null || echo '{}' > /tmp/prev.json
+          python3 scripts/sale_fetch.py --filters config/filters.json \
+            --out data/listings.json --prev /tmp/prev.json
+
       - name: 提交結果
         run: |
           set -euo pipefail
@@ -157,12 +185,13 @@ jobs:
 
           # 兩個 run 可能同時完成(GAS dispatch 與 cron),直接 push 會被拒絕而
           # 丟掉整輪資料。改為拉取後重試;衝突時以本輪(較新)的快照為準。
+          # 注意 rebase 的 ours/theirs 與 merge 相反:ours = 被接上的 origin/master,
+          # theirs = 正在重放的本輪 commit —— 要保留本輪快照必須用 -X theirs。
           for i in 1 2 3; do
             if git push; then echo "推送成功"; exit 0; fi
             echo "推送被拒(第 ${i} 次),拉取後重試"
             git fetch origin master
-            git checkout --ours data/listings.json 2>/dev/null || true
-            git rebase -X ours origin/master || { git rebase --abort || true; git reset --hard origin/master; exit 1; }
+            git rebase -X theirs origin/master || { git rebase --abort || true; git reset --hard origin/master; exit 1; }
             sleep $((i * 3))
           done
           echo "::error::推送三次皆失敗"
