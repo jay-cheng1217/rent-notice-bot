@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T07:28:42Z",
+  "generated_at": "2026-12-29T07:49:56Z",
   "results": {
     "sale|1|9,11|1500_2300|2,3|2|_20": [
       {
@@ -39,7 +39,7 @@
         "section": "北投區",
         "address": "大度路三段",
         "community": "捷運布拉格",
-        "photo": "https://img1.591.com.tw/house/2026/12/10/179687082091814607.jpg!400x300.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/12/10/179687082091814607.jpg!400x300.jpg",
         "posttime": 1796870847,
         "carport": false,
         "down": {
@@ -130,7 +130,7 @@
         "section": "北投區",
         "address": "復興四路",
         "community": "復興學區華夏",
-        "photo": "https://img2.591.com.tw/house/2025/11/10/176275550468860705.jpg!400x300.jpg",
+        "photo": "https://img1.591.com.tw/house/2025/11/10/176275550468860705.jpg!400x300.jpg",
         "posttime": 1793602868,
         "carport": true,
         "down": null,
@@ -139,6 +139,28 @@
       }
     ],
     "sale|3|50,34,43,44,27,45,46,47,37,38|1500_2300|2,3|2|_20": [
+      {
+        "id": "21502213",
+        "cat": "sale",
+        "title": "⭐責任🙋‍優選🔥建築美學◆一層兩戶◆近輕軌+家樂福商圈",
+        "price": 1558,
+        "unit_price": "36.66萬/坪",
+        "area": 42.5,
+        "mainarea": 0,
+        "room": "3房2廳2衛",
+        "floor": "6F/13F",
+        "age": "14年",
+        "shape": "電梯大樓",
+        "section": "淡水區",
+        "address": "中山北路三段",
+        "community": "W丰上",
+        "photo": "https://img2.591.com.tw/house/2026/12/29/179852934352382507.jpg!400x300.jpg",
+        "posttime": 1798529362,
+        "carport": true,
+        "down": null,
+        "url": "https://sale.591.com.tw/home/house/detail/2/21502213.html",
+        "dk": "de1638e7d62b"
+      },
       {
         "id": "21501662",
         "cat": "sale",
@@ -154,7 +176,7 @@
         "section": "淡水區",
         "address": "沙崙路一段126巷",
         "community": "宏盛蒙德里安",
-        "photo": "https://img1.591.com.tw/house/2026/12/29/179852530392069606.jpg!400x300.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/12/29/179852530392069606.jpg!400x300.jpg",
         "posttime": 1798525354,
         "carport": true,
         "down": null,
@@ -318,7 +340,7 @@
       {
         "id": "21500063",
         "cat": "sale",
-        "title": "坐南朝北|屋況超好|平面車位▶輕齡",
+        "title": "伴山別墅邊間3房平面車位",
         "price": 1698,
         "unit_price": "32.48萬/坪",
         "area": 52.28,
@@ -440,7 +462,7 @@
         "section": "淡水區",
         "address": "沙崙路二段",
         "community": "名軒海樂地",
-        "photo": "https://img1.591.com.tw/house/2026/03/15/177355909534239806.jpg!400x300.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/03/15/177355909534239806.jpg!400x300.jpg",
         "posttime": 1798454963,
         "carport": true,
         "down": null,
@@ -450,7 +472,7 @@
       {
         "id": "21498220",
         "cat": "sale",
-        "title": "時尚-新北市立三重高級中學",
+        "title": "重安街15號之1😊51.0萬/坪",
         "price": 1838,
         "unit_price": "51.03萬/坪",
         "area": 36.02,
@@ -594,7 +616,7 @@
         "section": "淡水區",
         "address": "新市一路一段",
         "community": "台北灣-四季之旅",
-        "photo": "https://img1.591.com.tw/house/2026/12/28/179844505806777404.jpg!400x300.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/12/28/179844505806777404.jpg!400x300.jpg",
         "posttime": 1798445194,
         "carport": true,
         "down": null,
@@ -616,7 +638,7 @@
         "section": "淡水區",
         "address": "淡金路38巷",
         "community": "荷雅時尚館",
-        "photo": "https://img2.591.com.tw/house/2026/10/26/179300192398817700.jpg!400x300.jpg",
+        "photo": "https://img1.591.com.tw/house/2026/10/26/179300192398817700.jpg!400x300.jpg",
         "posttime": 1798443804,
         "carport": true,
         "down": null,
@@ -748,7 +770,7 @@
         "section": "新店區",
         "address": "安忠路57巷",
         "community": "玖宜御林園",
-        "photo": "https://img1.591.com.tw/house/2026/10/01/179084592063126307.jpg!400x300.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/10/01/179084592063126307.jpg!400x300.jpg",
         "posttime": 1798426103,
         "carport": false,
         "down": null,
@@ -814,7 +836,7 @@
         "section": "淡水區",
         "address": "新春街125巷",
         "community": "益翔樂多多",
-        "photo": "https://img1.591.com.tw/house/2026/04/13/177606678007078805.jpg!fit.1000x.water2.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/04/13/177606678007078805.jpg!fit.1000x.water2.jpg",
         "posttime": 1798424154,
         "carport": true,
         "down": null,
@@ -1210,7 +1232,7 @@
         "section": "淡水區",
         "address": "坪頂路",
         "community": "布拉諾花園",
-        "photo": "https://img2.591.com.tw/house/2026/12/27/179834519361936303.jpg!400x300.jpg",
+        "photo": "https://img1.591.com.tw/house/2026/12/27/179834519361936303.jpg!400x300.jpg",
         "posttime": 1798345251,
         "carport": true,
         "down": null,
@@ -1232,7 +1254,7 @@
         "section": "淡水區",
         "address": "新市五路二段",
         "community": "和光景闊",
-        "photo": "https://img1.591.com.tw/house/2026/09/12/178918024459456700.jpg!400x300.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/09/12/178918024459456700.jpg!400x300.jpg",
         "posttime": 1798343200,
         "carport": true,
         "down": null,
@@ -1320,7 +1342,7 @@
         "section": "新店區",
         "address": "安康路三段",
         "community": "一畝田",
-        "photo": "https://img2.591.com.tw/house/2026/12/18/179758640457104301.jpg!400x300.jpg",
+        "photo": "https://img1.591.com.tw/house/2026/12/18/179758640457104301.jpg!400x300.jpg",
         "posttime": 1798290182,
         "carport": true,
         "down": null,
@@ -1364,7 +1386,7 @@
         "section": "淡水區",
         "address": "濱海路一段306巷",
         "community": "琴朗",
-        "photo": "https://img1.591.com.tw/house/2026/09/23/179012914535293606.jpg!400x300.jpg",
+        "photo": "https://img2.591.com.tw/house/2026/09/23/179012914535293606.jpg!400x300.jpg",
         "posttime": 1798280293,
         "carport": true,
         "down": null,
@@ -1408,7 +1430,7 @@
         "section": "淡水區",
         "address": "新市一路三段101巷",
         "community": "蔚城",
-        "photo": "https://img2.591.com.tw/house/2026/12/26/179827571566406006.jpg!400x300.jpg",
+        "photo": "https://img1.591.com.tw/house/2026/12/26/179827571566406006.jpg!400x300.jpg",
         "posttime": 1798275799,
         "carport": true,
         "down": null,
@@ -1436,28 +1458,6 @@
         "down": null,
         "url": "https://sale.591.com.tw/home/house/detail/2/21487383.html",
         "dk": "076f900c9119"
-      },
-      {
-        "id": "21487206",
-        "cat": "sale",
-        "title": "家樂福商圈~捷運悅境裝潢3房車",
-        "price": 1600,
-        "unit_price": "39.68萬/坪",
-        "area": 46.53,
-        "mainarea": 23.35,
-        "room": "3房2廳2衛",
-        "floor": "3F/12F",
-        "age": "14年",
-        "shape": "電梯大樓",
-        "section": "淡水區",
-        "address": "濱海路一段",
-        "community": "捷運悅境",
-        "photo": "https://img2.591.com.tw/house/2026/12/26/179826442035626600.jpg!400x300.jpg",
-        "posttime": 1798264452,
-        "carport": true,
-        "down": null,
-        "url": "https://sale.591.com.tw/home/house/detail/2/21487206.html",
-        "dk": "dbc9b3e095cd"
       }
     ]
   },
@@ -1471,6 +1471,7 @@
       "21179743"
     ],
     "sale|3|50,34,43,44,27,45,46,47,37,38|1500_2300|2,3|2|_20": [
+      "21502213",
       "21501662",
       "21501607",
       "21501375",
@@ -1529,8 +1530,7 @@
       "21488651",
       "21488645",
       "21488315",
-      "21487383",
-      "21487206"
+      "21487383"
     ]
   },
   "stale": {},
@@ -1543,9 +1543,9 @@
       "dropped": 0
     },
     "sale|3|50,34,43,44,27,45,46,47,37,38|1500_2300|2,3|2|_20": {
-      "total": 1682,
+      "total": 1683,
       "complete": false,
-      "floor": 1798264452,
+      "floor": 1798266050,
       "fetched": 60,
       "dropped": 0
     }
